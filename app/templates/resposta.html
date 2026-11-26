@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Responder{% endblock %}
+
+{% block conteudo %}
+<h1>Responder chamado #{{ chamado.id }}</h1>
+
+<article class="card">
+    <div class="topo">
+        <h2>{{ chamado.titulo }}</h2>
+        <span class="selo {{ chamado.status }}">{{ chamado.get_status_display }}</span>
+    </div>
+    <p class="meta">Aberto por {{ chamado.autor.username }} em {{ chamado.criado_em|date:"d/m/Y H:i" }}</p>
+    {{ chamado.descricao|linebreaks }}
+
+    {% for retorno in chamado.retornos.all %}
+        <div class="retorno">
+            <p class="meta">{{ retorno.autor.username }} · {{ retorno.criado_em|date:"d/m/Y H:i" }}</p>
+            {{ retorno.texto|linebreaks }}
+        </div>
+    {% endfor %}
+</article>
+
+<form method="post" class="card">
+    {% csrf_token %}
+    <label for="texto">Resposta</label>
+    <textarea id="texto" name="texto" required>{{ dados.texto }}</textarea>
+
+    <label class="check">
+        <input type="checkbox" name="feito" {% if dados.feito %}checked{% endif %}>
+        Feito (marcar o chamado como resolvido)
+    </label>
+
+    <div class="acoes">
+        <button type="submit">Enviar resposta</button>
+        <a href="{% url 'tudo' %}" class="botao secundario">Voltar</a>
+    </div>
+</form>
+{% endblock %}

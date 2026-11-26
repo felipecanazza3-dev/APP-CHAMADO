@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Abrir chamado{% endblock %}
+
+{% block conteudo %}
+<h1>Abrir chamado</h1>
+<form method="post" class="card">
+    {% csrf_token %}
+    <label for="titulo">Título</label>
+    <input type="text" id="titulo" name="titulo" value="{{ dados.titulo }}" maxlength="150"
+           placeholder="Ex.: Computador não liga" required>
+
+    <label for="descricao">Descrição</label>
+    <textarea id="descricao" name="descricao" placeholder="Descreva o problema com detalhes" required>{{ dados.descricao }}</textarea>
+
+    <div class="acoes">
+        <button type="submit">Enviar chamado</button>
+        <a href="{% url 'tudo' %}" class="botao secundario">Ver chamados</a>
+    </div>
+</form>
+{% endblock %}

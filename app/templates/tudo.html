@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}Chamados{% endblock %}
+
+{% block conteudo %}
+<h1>{% if user.is_dev %}Painel de chamados{% else %}Meus chamados{% endif %}</h1>
+
+{% for chamado in chamados %}
+<article class="card">
+    <div class="topo">
+        <h2>#{{ chamado.id }} {{ chamado.titulo }}</h2>
+        <span class="selo {{ chamado.status }}">{{ chamado.get_status_display }}</span>
+    </div>
+    <p class="meta">
+        Aberto por {{ chamado.autor.username }} em {{ chamado.criado_em|date:"d/m/Y H:i" }}
+        · Responsável: {% if chamado.responsavel %}{{ chamado.responsavel.username }}{% else %}ninguém ainda{% endif %}
+    </p>
+    {{ chamado.descricao|linebreaks }}
+
+    {% for retorno in chamado.retornos.all %}
+        <div class="retorno">
+            <p class="meta">
+                {{ retorno.autor.username }} · {{ retorno.criado_em|date:"d/m/Y H:i" }}
+                {% if retorno.feito %}<span class="RESOLVIDO">· marcado como feito ✔</span>{% endif %}
+            </p>
+            {{ retorno.texto|linebreaks }}
+        </div>
+    {% empty %}
+        <p class="meta">Ainda sem respostas.</p>
+    {% endfor %}
+
+    <div class="acoes">
+        {% if user.is_dev %}
+            {% if not chamado.responsavel and chamado.status != "RESOLVIDO" %}
+                <form method="post" action="{% url 'assumir' chamado.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="secundario">Assumir chamado</button>
+                </form>
+            {% endif %}
+            <a href="{% url 'resposta' chamado.id %}" class="botao">Responder</a>
+        {% endif %}
+
+        {# Avaliar: só o autor, com chamado resolvido e ainda sem avaliação #}
+        {% if chamado.autor == user and chamado.status == "RESOLVIDO" %}
+            {% if chamado.avaliacao %}
+                <span class="meta">Avaliado com nota {{ chamado.avaliacao.nota }}</span>
+            {% else %}
+                <a href="{% url 'avaliacao' chamado.id %}" class="botao">Avaliar atendimento</a>
+            {% endif %}
+        {% endif %}
+    </div>
+</article>
+{% empty %}
+<div class="card">
+    Nenhum chamado por aqui. <a href="{% url 'home' %}">Abrir um chamado</a>
+</div>
+{% endfor %}
+{% endblock %}

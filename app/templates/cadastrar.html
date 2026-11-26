@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Cadastrar{% endblock %}
+{% block largura %}estreito{% endblock %}
+
+{% block conteudo %}
+<h1>Criar conta</h1>
+<form method="post" class="card">
+    {% csrf_token %}
+    <label for="username">Usuário (nome completo.)</label>
+    <input type="text" id="username" name="username" value="{{ dados.username }}" maxlength="150" required>
+
+    <label for="senha">Senha (mínimo de 8 caracteres)</label>
+    <input type="password" id="senha" name="senha" required>
+
+    <label for="confirmar">Confirmar senha</label>
+    <input type="password" id="confirmar" name="confirmar" required>
+
+    <label for="perfil">Perfil</label>
+    <select id="perfil" name="perfil" required>
+        {% for valor, nome in perfis %}
+            <option value="{{ valor }}" {% if dados.perfil == valor %}selected{% endif %}>{{ nome }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Cadastrar</button>
+    <p class="rodape">Já tem conta? <a href="{% url 'logar' %}">Entrar</a></p>
+</form>
+{% endblock %}

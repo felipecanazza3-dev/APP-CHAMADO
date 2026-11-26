@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Avaliações{% endblock %}
+
+{% block conteudo %}
+<h1>Avaliações</h1>
+
+{% for a in avaliacoes %}
+<article class="card">
+    <div class="topo">
+        <h2>#{{ a.chamado.id }} {{ a.chamado.titulo }}</h2>
+        <span class="selo EM_ANDAMENTO">Nota {{ a.nota }}</span>
+    </div>
+    <p class="meta">
+        Por {{ a.autor.username }}
+        {% if a.chamado.responsavel %}· Atendido por {{ a.chamado.responsavel.username }}{% endif %}
+    </p>
+    {{ a.comentario|linebreaks }}
+</article>
+{% empty %}
+<div class="card">Nenhuma avaliação registrada. <a href="{% url 'tudo' %}">Voltar aos chamados</a></div>
+{% endfor %}
+{% endblock %}

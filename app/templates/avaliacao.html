@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Painel de avaliações{% endblock %}
+
+{% block conteudo %}
+<style>
+    .cabecalho { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; }
+    .cabecalho h1 { margin:0; }
+    .grade { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; }
+    .grade .card { margin:0; display:flex; flex-direction:column; transition:.2s; }
+    .grade .card:hover { border-color:var(--azul); transform:translateY(-2px); }
+    .nota { font-size:2rem; font-weight:800; line-height:1; }
+    .nota small { font-size:.9rem; color:var(--fraco); font-weight:400; }
+    .boa { --cor:var(--verde); }
+    .media { --cor:var(--amarelo); }
+    .ruim { --cor:var(--vermelho); }
+    .nota { color:var(--cor); }
+    .barra { height:6px; background:var(--borda); border-radius:99px; margin:10px 0 16px; overflow:hidden; }
+    .barra span { display:block; height:100%; background:var(--cor); }
+    .comentario { flex:1; margin-bottom:14px; }
+</style>
+
+<div class="cabecalho">
+    <h1>⭐ Painel de avaliações</h1>
+    <span class="selo EM_ANDAMENTO">Total: {{ avaliacoes|length }}</span>
+</div>
+
+<div class="grade">
+    {% for a in avaliacoes %}
+    <article class="card {% if a.nota >= 7 %}boa{% elif a.nota >= 5 %}media{% else %}ruim{% endif %}">
+        <div class="nota">{{ a.nota|floatformat:1 }} <small>/ 10</small></div>
+        <div class="barra"><span style="width:{% widthratio a.nota 10 100 %}%"></span></div>
+
+        <h2>#{{ a.chamado.id }} {{ a.chamado.titulo }}</h2>
+        <div class="comentario">{{ a.comentario|linebreaks }}</div>
+
+        <p class="meta">
+            👤 {{ a.autor.username }}
+            {% if a.chamado.responsavel %}<br>🛠️ Atendido por {{ a.chamado.responsavel.username }}{% endif %}
+        </p>
+    </article>
+    {% empty %}
+    <div class="card">Nenhuma avaliação registrada ainda.</div>
+    {% endfor %}
+</div>
+
+<div class="acoes">
+    <a href="{% url 'tudo' %}" class="botao">Voltar aos chamados</a>
+</div>
+{% endblock %}
